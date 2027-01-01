@@ -1,33 +1,4 @@
-'use client';
-
-import Image from 'next/image';
-import Link from 'next/link';
-
-import { Button } from '@/components/ui/button';
-
-const Error = () => {
-  return (
-    <div className="h-full flex flex-col items-center justify-center space-y-4">
-      <Image
-        src="/error.png"
-        height="300"
-        width="300"
-        alt="Error"
-        className="dark:hidden"
-      />
-      <Image
-        src="/error-dark.png"
-        height="300"
-        width="300"
-        alt="Error"
-        className="hidden dark:block"
-      />
-      <h2 className="text-xl font-medium">Something went wrong!</h2>
-      <Button asChild>
-        <Link href="/documents">Go back</Link>
-      </Button>
-    </div>
-  );
-};
-
-export default Error;
+"use client";
+export default function ErrorPage({ reset }: { reset: () => void }) {
+  return <main className="grid min-h-dvh place-content-center gap-5 p-6 text-center"><h1 className="font-display text-5xl font-bold tracking-tight">That page tripped</h1><p className="text-lg text-muted">Your notes are safe. Try opening it again.</p><button type="button" onClick={reset} className="btn btn-solid justify-self-center">Try again</button></main>;
+}

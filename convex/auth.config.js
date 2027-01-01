@@ -1,4 +1,4 @@
-export default {
+const auth = {
   providers: [
     {
       domain: "https://sweeping-chamois-79.clerk.accounts.dev",
@@ -6,3 +6,5 @@ export default {
     },
   ],
 };
+
+export default auth;

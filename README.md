@@ -1,113 +1,34 @@
-# Notion-Style Note Editor with AI Chat
+# Noteon
 
-A modern note-taking application built with Next.js, TypeScript, and Tailwind CSS, featuring a TipTap-based rich text editor and an embedded AI chat interface. This project implements a Notion-like interface with ChatGPT-style AI assistance for each note.
+Notes inside notes. A quiet place to write, where any page can hold more pages.
 
-## 🚀 Features
+**Live:** https://noteon.vercel.app. No account needed: your first note opens straight away and stays in your browser. Sign in and it comes with you.
 
-### Notes System
+## What it does
 
-- Rich text editing with TipTap v2
-- Support for multiple note formats:
-  - Text formatting
-  - Headings (H1, H2, H3)
-  - Bullet lists
-  - Numbered lists
-- Sidebar navigation for easy note switching
-- Title and content management for each note
+- **Pages inside pages**, as deep as you like, with drag and drop, breadcrumbs and a search on Ctrl K.
+- **A block editor** with headings, lists, checklists, tables and code. Type `/` to add one.
+- **Saves as you type**, and keeps an older version every ten minutes. Any of them can come back.
+- **Sharing**: one note, one link, readable without an account. Readers see edits as they happen.
+- **Trash with undo.** Nothing is deleted for good without asking.
+- **Ask**: questions about the open note, answered from the note, and added to the page in one click. It shows up when `GROQ_API_KEY` is set.
 
-### AI Chat Integration
+## How it is built
 
-- Floating AI chat button for each note
-- ChatGPT-style interface embedded within notes
-- Note-specific chat history
-- Real-time chat interaction with mock API responses
+Next.js 16, React 19, TypeScript, Tailwind 4, Convex, Clerk and BlockNote.
 
-### Technical Features
+- `lib/notes.tsx` gives every screen one set of actions with two homes: `lib/guest.ts` (this browser) or Convex (an account).
+- `convex/documents.ts` checks the owner on every call. A note's text lives in its own table, so typing does not reload the sidebar. Notes from the first version move over the next time they are saved.
+- `getPublished` is the only thing a stranger can call, and it returns no owner details.
+- The front page loads no sign-in or editor code.
 
-- Modern React patterns with TypeScript
-- Responsive design with Tailwind CSS
-- State management using React hooks
-- Clean and modular component architecture
-
-## 🛠️ Tech Stack
-
-- **Frontend Framework:** Next.js (Latest)
-- **Language:** TypeScript
-- **Styling:** Tailwind CSS
-- **Text Editor:** TipTap v2
-- **State Management:** React Hooks
-
-## 📦 Installation
-
-1. Clone the repository:
-
-```bash
-git clone https://github.com/yourusername/your-repo-name.git
-cd your-repo-name
-```
-
-2. Install dependencies:
+## Run it
 
 ```bash
 npm install
-```
-
-3. Run the development server:
-
-```bash
+cp .env.example .env.local   # fill it in
+npx convex dev --once        # sends the backend to your Convex project
 npm run dev
 ```
 
-4. Open [http://localhost:3000](http://localhost:3000) in your browser.
-
-## 🏗️ Project Structure
-
-```
-├── app/                    # Next.js app directory
-│   ├── (main)/            # Main application routes
-│   ├── (public)/          # Public routes
-│   └── api/               # API routes
-├── components/            # React components
-│   ├── ai-chat/          # AI chat interface components
-│   ├── ui/               # UI components
-│   └── providers/        # Context providers
-├── hooks/                # Custom React hooks
-├── lib/                  # Utility functions and configurations
-└── public/              # Static assets
-```
-
-## 🎯 Key Components
-
-- **Editor**: TipTap-based rich text editor with formatting options
-- **AI Chat**: Floating chat interface with mock AI responses
-- **Sidebar**: Navigation and note management
-- **Toolbar**: Text formatting and styling controls
-
-## 🔧 Configuration
-
-The project uses various configuration files:
-
-- `next.config.js` - Next.js configuration
-- `tailwind.config.ts` - Tailwind CSS configuration
-- `tsconfig.json` - TypeScript configuration
-
-## 🤝 Contributing
-
-1. Fork the repository
-2. Create a new branch
-3. Make your changes
-4. Submit a pull request
-
-## 📝 License
-
-This project is licensed under the MIT License - see the LICENSE file for details.
-
-## 🙏 Acknowledgments
-
-- Based on the TipTap editor template
-- Inspired by Notion's interface design
-- Built with modern web technologies
-
----
-
-Made with ❤️ using Next.js, TypeScript, and Tailwind CSS
+`npm test` covers access rules, nesting, trash, versions, sharing and guest notes. `npm run typecheck` and `npm run lint` do the rest.

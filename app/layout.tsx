@@ -1,81 +1,27 @@
-import './globals.css';
-import { type Metadata } from 'next';
-import { Inter } from 'next/font/google';
-import { Toaster } from 'sonner';
-import { ThemeProvider } from '@/components/providers/theme-provider';
-import { ConvexClientProvider } from '@/components/providers/convex-provider';
-import { ModalProvider } from '@/components/providers/modal-provider';
-import { EdgeStoreProvider } from '@/lib/edgestore';
-import {
-  ClerkProvider,
-  SignInButton,
-  SignUpButton,
-  SignedIn,
-  SignedOut,
-  UserButton,
-} from '@clerk/nextjs'
-import { GeistSans, GeistMono } from 'geist/font'
+import type { Metadata, Viewport } from "next";
+import { Bricolage_Grotesque, Geist } from "next/font/google";
+import "./globals.css";
 
-const inter = Inter({ subsets: ['latin'] });
+const head = Bricolage_Grotesque({ subsets: ["latin"], variable: "--font-head" });
+const body = Geist({ subsets: ["latin"], variable: "--font-body" });
+const about = "A quiet place to write, where any page can hold more pages. Start writing without an account.";
 
 export const metadata: Metadata = {
-  title: 'Noteon',
-  description: 'Noteon clone Notion with Next.js and Tailwind CSS',
-  icons: {
-    icon: [
-      {
-        media: '(prefers-color-scheme: light)',
-        url: '/logo.svg',
-        href: '/logo.svg',
-      },
-      {
-        media: '(prefers-color-scheme: dark)',
-        url: '/logo-dark.svg',
-        href: '/logo-dark.svg',
-      },
-    ],
-  },
+  metadataBase: new URL("https://noteon.vercel.app"),
+  title: { default: "Noteon: notes inside notes", template: "%s · Noteon" },
+  description: about,
+  openGraph: { title: "Noteon: notes inside notes", description: about, type: "website" },
+  twitter: { card: "summary_large_image" },
 };
+export const viewport: Viewport = { themeColor: [{ media: "(prefers-color-scheme: light)", color: "#ffffff" }, { media: "(prefers-color-scheme: dark)", color: "#141517" }] };
+
+const theme = `try{var t=localStorage.getItem("noteon.theme")||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light");document.documentElement.dataset.theme=t}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <ClerkProvider
-      appearance={{
-        elements: {
-          footer: "hidden",
-          navbar: "hidden"
-        }
-      }}
-    >
-      <html
-        lang="en"
-        suppressHydrationWarning>
-        <body className={`${inter.className} ${GeistSans.className} antialiased`}>
-          <header className="flex justify-end items-center p-4 gap-4 h-16">
-            <SignedOut>
-              <SignInButton />
-              <SignUpButton />
-            </SignedOut>
-            <SignedIn>
-              <UserButton afterSignOutUrl="/" />
-            </SignedIn>
-          </header>
-          <ConvexClientProvider>
-            <EdgeStoreProvider>
-              <ThemeProvider
-                attribute="class"
-                defaultTheme="system"
-                enableSystem
-                disableTransitionOnChange
-                storageKey="nextion-theme">
-                <Toaster position="bottom-right" />
-                <ModalProvider />
-                {children}
-              </ThemeProvider>
-            </EdgeStoreProvider>
-          </ConvexClientProvider>
-        </body>
-      </html>
-    </ClerkProvider>
+    <html lang="en" className={`${head.variable} ${body.variable}`} suppressHydrationWarning>
+      <head><script dangerouslySetInnerHTML={{ __html: theme }} /></head>
+      <body>{children}</body>
+    </html>
   );
 }
