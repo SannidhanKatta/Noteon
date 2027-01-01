@@ -3,7 +3,7 @@ import { useClerk, useUser } from "@clerk/react";
 import { ChevronRight, FilePlus2, FileText, LogOut, Menu, MoreHorizontal, PanelLeftClose, Plus, RotateCcw, Search, Trash2 } from "lucide-react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, useTransition, type ReactNode } from "react";
 import { forget, read } from "@/lib/guest";
 import { useNotes, useSignIn } from "@/lib/notes";
 import { attempt, toast } from "@/lib/toast";
@@ -34,8 +34,18 @@ export function AppShell({ children }: { children: ReactNode }) {
     return () => window.removeEventListener("keydown", key, true);
   }, []);
 
-  const go = (id: string) => { setDrawer(false); router.push(`/documents/${id}`); };
-  const newNote = async (parentDocument?: string) => { const id = await attempt(() => store.create({ parentDocument })); if (id) go(id); };
+  const [opening, startOpening] = useTransition();
+  const creating = useRef(false);
+  const go = (id: string) => { setDrawer(false); startOpening(() => router.push(`/documents/${id}`)); };
+  // On a slow connection the button would keep the focus, and every space typed would make another note.
+  const newNote = async (parentDocument?: string) => {
+    if (creating.current || opening) return;
+    creating.current = true;
+    (document.activeElement as HTMLElement | null)?.blur();
+    const id = await attempt(() => store.create({ parentDocument }));
+    creating.current = false;
+    if (id) go(id);
+  };
   const trash = async (id: string) => {
     const notes = store.notes ?? [];
     const gone = idsInside(notes, id);
@@ -59,7 +69,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <aside aria-label="Your notes" className="absolute inset-y-0 left-0 flex w-[min(19rem,86vw)] flex-col bg-wash shadow-2xl">{aside}</aside>
           </div>
         )}
-        <main className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+        <main aria-busy={opening} className="min-w-0 flex-1 overflow-y-auto">{children}</main>
+        {opening && <p role="status" className="late fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-4 py-2 text-paper">Opening…</p>}
       </div>
       <Dialog bare title="Find a note" open={dialog === "search"} onClose={() => setDialog(null)}><Finder notes={notes} placeholder="Find a note" onPick={(id) => { setDialog(null); if (id) go(id); }} /></Dialog>
       <Dialog bare title="Move this note" open={!!moving} onClose={() => setMoving(null)}>

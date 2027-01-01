@@ -47,6 +47,8 @@ dialog::backdrop { background: #0a0b0c80; }
 
 /* A page opens like going one level in. */
 .page-in { animation: page 0.32s cubic-bezier(0.2, 0.8, 0.2, 1); }
+@keyframes late { from { opacity: 0; } }
+.late { animation: late 150ms 400ms backwards; }
 @keyframes page { from { opacity: 0; transform: scale(0.965); } }
 
 /* The editor wears the page's own type and colours. */
