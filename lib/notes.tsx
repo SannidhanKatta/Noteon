@@ -6,6 +6,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState, u
 import { api } from "@/convex/_generated/api";
 import type { Id } from "@/convex/_generated/dataModel";
 import { guest, read, subscribe } from "./guest";
+import { iconOf } from "./icons";
 import type { Store, Version } from "./types";
 
 const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
@@ -21,7 +22,8 @@ function GuestNotes({ children }: { children: ReactNode }) {
 }
 
 function AccountNotes({ children }: { children: ReactNode }) {
-  const notes = useQuery(api.documents.list);
+  const saved = useQuery(api.documents.list);
+  const notes = useMemo(() => saved?.map((n) => ({ ...n, icon: iconOf(n.icon) })), [saved]);
   const create = useMutation(api.documents.create);
   const update = useMutation(api.documents.update);
   const move = useMutation(api.documents.move);
